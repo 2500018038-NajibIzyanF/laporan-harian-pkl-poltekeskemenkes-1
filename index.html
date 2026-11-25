@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Laporan Logbook Harian PKL</title>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--ink:#14213d;--blue:#1d4ed8;--bg:#e6ecf5;--card:#fff;--line:#b9c7e0;--muted:#56627a;--hand:"Patrick Hand","Segoe Print","Bradley Hand",cursive;--ui:"Public Sans","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--ui)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.ui{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px}
+h1{font-size:19px;margin:0}
+h2{font-size:15px;margin:0}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
+input,select,textarea{width:100%;padding:9px 10px;min-height:42px;border:1.5px solid var(--line);border-radius:8px;background:#f8fafd}
+textarea{resize:vertical;min-height:70px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.r3{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:3px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;background:var(--blue);color:#fff;font-weight:600;border-radius:8px;min-height:42px;padding:0 16px;cursor:pointer}
+.btn.g{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.d{background:transparent;color:#b3261e;border:1.5px solid #b3261e}
+.btn.s{min-height:32px;padding:0 10px;font-size:13px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400}
+.chk input{width:18px;height:18px;min-height:0}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+
+/* Halaman laporan mengikuti buku catatan */
+.paper{background:#fff;border:1px solid var(--line);border-left:10px solid var(--blue);border-radius:4px;padding:22px 24px;min-height:420px;box-shadow:0 2px 10px rgba(20,33,61,.12);color:#111}
+.paper.hand{font-family:var(--hand);font-size:19px;line-height:1.35}
+.paper:not(.hand){font-family:"Times New Roman",Times,serif;font-size:15px}
+.hd{display:grid;grid-template-columns:max-content 1fr;gap:2px 10px;margin-bottom:14px}
+.hd div:nth-child(even){border-bottom:1px solid #8ea2c6;min-height:1.5em}
+table.lg{width:100%;border-collapse:collapse;table-layout:fixed}
+.lg th,.lg td{border:1.5px solid #3a4a6b;padding:4px 8px;vertical-align:top;text-align:left}
+.lg th{text-align:center;font-weight:600}
+.lg td{background-image:repeating-linear-gradient(transparent 0,transparent calc(1.35em - 1px),#c4d0e6 calc(1.35em - 1px),#c4d0e6 1.35em)}
+.lg .c1{width:38px;text-align:center}.lg .c2{width:70px}.lg .c3{width:19%}.lg .c4{width:13%}
+ul.k,ul.sop{list-style:none;margin:0;padding:0}
+ul.k>li:before{content:"\203A  "}
+ul.sop{padding-left:18px}
+ul.sop li:before{content:"\00B7  "}
+ul.sop li.h:before{content:""}
+ul.sop li.h{margin-top:2px}
+.ra{display:flex;gap:6px;margin-top:6px}
+.empty-r td{text-align:center;color:#777;padding:26px}
+
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.warn{background:#fff4e5;border:1px solid #f0b35a;border-radius:8px;padding:10px 12px;font-size:13px}
+.hist{display:grid;gap:6px;max-height:250px;overflow:auto;padding:2px}
+.hi{display:grid;gap:2px;text-align:left;width:100%;border:1.5px solid var(--line);background:#f8fafd;border-radius:8px;padding:8px 10px;cursor:pointer}
+.hi b{font-size:13.5px}
+.hi span{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hi.cur{border-color:var(--blue);background:#eaf0ff}
+.bd{font-style:normal;font-size:11.5px;font-weight:600;border-radius:99px;padding:1px 8px;justify-self:start}
+.bd.dr{background:#fff4e5;color:#8a5200;border:1px solid #f0b35a}
+.bd.cu{background:var(--blue);color:#fff}
+.note{background:#eaf0ff;border:1px solid #9db6ee;border-radius:8px;padding:8px 10px;font-size:13px}
+/* Judul dan tanda tangan */
+.tt{font-weight:700;font-size:1.2em;text-align:center;margin:0 0 14px;letter-spacing:.02em}
+.sig{margin-top:22px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 6px}
+.sg2{margin-top:52px}
+@media print{
+ .sig{break-inside:avoid}
+ @page{size:A4;margin:12mm}
+ body{background:#fff}
+ .ui,.ra{display:none!important}
+ .wrap{display:block;padding:0;max-width:none}
+ .paper{border:0;border-left:0;box-shadow:none;padding:0;min-height:0}
+ .lg tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <aside class="ui" aria-label="Isi laporan">
+  <h1>Laporan logbook harian</h1>
+  <section aria-label="Riwayat laporan" style="display:grid;gap:8px">
+   <div class="tools"><h2>Riwayat laporan</h2><button class="btn g s" type="button" id="hNew">Laporan hari ini</button></div>
+   <div class="hist" id="hist"></div>
+   <div class="hint">Semua laporan tersimpan otomatis di sini, termasuk isian yang belum sempat disimpan. Pilih salah satu untuk membuka dan melanjutkan.</div>
+  </section>
+  <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:2px 0">
+  <div class="r2">
+   <div><label for="date">Hari / Tanggal</label><input type="date" id="date"></div>
+   <div><label for="shift">Shif jaga</label><select id="shift"><option>Pagi</option><option>Sore</option><option>Malam</option></select></div>
+  </div>
+  <div><label for="place">Tempat / Bangsal</label><input type="text" id="place" maxlength="100" placeholder="mis. RSUD Merah Putih, Bangsal Ngawen"></div>
+
+  <div class="r2">
+   <div><label for="pemb">Pembimbing Pendidikan</label><input type="text" id="pemb" maxlength="80" placeholder="nama (opsional)"></div>
+   <div><label for="pers">Perseptor RS</label><input type="text" id="pers" maxlength="80" placeholder="nama (opsional)"></div>
+  </div>
+  <div class="hint" style="margin-top:-6px">Nama tampil di kolom tanda tangan format resmi. Jika kosong, diisi titik-titik.</div>
+  <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:2px 0">
+  <h2 id="ftitle">Tambah tindakan</h2>
+  <div class="note" id="resume" role="status" hidden></div>
+  <form id="f" class="ui" style="padding:0;border:0;gap:10px" autocomplete="off">
+   <div class="r3">
+    <div style="grid-column:1/-1"><label for="act">Tindakan</label><input type="text" id="act" list="tpls" maxlength="150" placeholder="ketik atau pilih dari template" required></div>
+    <div><label for="time">Waktu</label><input type="time" id="time" required></div>
+   </div>
+   <datalist id="tpls"></datalist>
+   <div class="hint" style="margin-top:-6px">Memilih tindakan yang pernah disimpan akan mengisi kolom di bawah otomatis.</div>
+   <div><label for="def">Pengertian</label><textarea id="def" style="min-height:56px"></textarea></div>
+   <div><label for="goal">Tujuan</label><textarea id="goal" style="min-height:56px"></textarea></div>
+   <div><label for="tind">Tindakan</label><textarea id="tind" style="min-height:56px"></textarea></div>
+   <div><label for="prosedur">Prosedur</label><textarea id="prosedur" style="min-height:70px"></textarea></div>
+   <div><label for="evalu">Evaluasi</label><textarea id="evalu" style="min-height:56px"></textarea></div>
+   <div><label for="sop">SOP</label><textarea id="sop" style="min-height:100px" placeholder="1) Mengukur tensi&#10;Menyiapkan tensimeter digital&#10;Memasang cuff tensimeter"></textarea>
+    <div class="hint">Semua kolom di atas masuk ke kolom Kegiatan yang Dilakukan. Kolom kosong tidak ditampilkan. Satu langkah per baris; baris berawalan angka seperti “1)” jadi sub-judul.</div></div>
+   <div><label for="note">Keterangan singkat</label><input type="text" id="note" maxlength="60" list="kets" placeholder="mis. mandiri, menonton"><datalist id="kets"><option value="Mandiri"><option value="Menonton"><option value="Membantu"><option value="Dibimbing perseptor"></datalist></div>
+   <div class="hint">Jangan menulis nama atau nomor RM pasien.</div>
+   <div class="btns"><button class="btn" type="submit" id="save">Simpan tindakan</button><button class="btn g" type="button" id="cancel" hidden>Batal ubah</button><button class="btn g" type="button" id="clr">Kosongkan isian</button></div>
+  </form>
+ </aside>
+
+ <main>
+  <div class="ui" style="margin-bottom:12px">
+   <div class="tools">
+    <div style="display:flex;gap:8px;align-items:center"><label for="font" style="margin:0">Font laporan</label>
+     <select id="font" style="width:auto"><option value="hand">Tulisan tangan</option><option value="times">Times New Roman (seperti Hari / Tanggal)</option><option value="arial">Arial</option><option value="calibri">Calibri</option><option value="georgia">Georgia</option><option value="verdana">Verdana</option><option value="tahoma">Tahoma</option></select></div>
+    <div class="btns">
+     <button class="btn" type="button" id="print">Cetak / simpan PDF</button>
+     <button class="btn d" type="button" id="wipe">Hapus laporan ini</button>
+    </div>
+   </div>
+   <details><summary style="cursor:pointer;font-weight:600;font-size:13px">Font per bagian</summary>
+    <div class="r2" id="pf" style="margin-top:10px"></div>
+    <div class="hint">Bagian yang diatur di sini memakai font sendiri. Pilih “Ikuti font laporan” untuk kembali ke font utama.</div></details>
+   <div class="warn" id="warn" role="alert" hidden></div>
+   <details id="bkp"><summary style="cursor:pointer;font-weight:600;font-size:13px">Cadangan data (anti hilang)</summary>
+    <div class="hint" style="margin:8px 0 6px">Buat kode, salin, lalu simpan di tempat aman (misalnya kirim ke chat sendiri atau catatan HP). Jika data hilang, tempel kodenya di sini lalu tekan Pulihkan.</div>
+    <textarea id="code" style="min-height:90px;font:12px monospace" placeholder="Kode cadangan muncul di sini. Untuk memulihkan, tempel kode di sini."></textarea>
+    <div class="btns" style="margin-top:8px"><button class="btn s" type="button" id="mk">Buat kode</button><button class="btn g s" type="button" id="cp">Salin</button><button class="btn s" type="button" id="rs">Pulihkan dari kode</button></div>
+   </details>
+   <div class="hint" id="msg" role="status" aria-live="polite">Data tersimpan otomatis di browser ini.</div>
+  </div>
+  <section class="paper hand" id="paper" aria-label="Pratinjau laporan">
+   <div class="tt" id="tt">LAPORAN KEGIATAN HARIAN</div>
+   <div class="hd">
+    <div>Hari / Tanggal</div><div id="pDate">:</div>
+    <div id="lShift">Waktu / Shif Jaga</div><div id="pShift">:</div>
+    <div>Tempat / Bangsal</div><div id="pPlace">:</div>
+   </div>
+   <table class="lg">
+    <thead><tr><th class="c1">No</th><th class="c2">Waktu</th><th class="c3">Tindakan</th><th class="c5">Kegiatan yang Dilakukan</th><th class="c4" id="thKet">Keterangan</th></tr></thead>
+    <tbody id="body"></tbody>
+   </table>
+   <div class="sig" id="sig">
+    <div class="sg"><div>Mengetahui<br>Pembimbing Pendidikan</div><div><br>Perseptor Rumah Sakit</div></div>
+    <div class="sg sg2"><div id="pPemb"></div><div id="pPers"></div></div>
+   </div>
+  </section>
+ </main>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var KEY="laporan-logbook-pkl.v1";
+var DAYS=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+var MON=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+var BUILTIN=[
+ {act:"Operan jaga malam ke jaga pagi",def:"transfer informasi pasien kepada antar petugas",goal:"menyampaikan kondisi pasien, serta rencana tindakan",sop:""},
+ {act:"Melakukan pengecekan tanda-tanda vital",def:"mengukur fungsi dasar tubuh",goal:"menilai kondisi umum dan mendeteksi gangguan medis",
+  sop:"1) Mengukur tensi\nMenyiapkan tensimeter digital\nMenyiapkan diri (cuci tangan, mask, gloves)\nKomunikasi terapeutik\nMencari nadi brachialis\nMemasang cuff tensimeter\nMenekan tombol start\nMenunggu hasil tensi\nMencatat dan menginformasikan hasil\nMembereskan alat\nMenilai respon pasien"}
+];
+var FONTS={hand:["var(--hand)",19],times:['"Times New Roman",Times,serif',15],arial:["Arial,Helvetica,sans-serif",14],calibri:['Calibri,Carlito,"Segoe UI",sans-serif',15],georgia:["Georgia,serif",14.5],verdana:["Verdana,Geneva,sans-serif",13],tahoma:["Tahoma,Geneva,sans-serif",14]};
+var FLAB={hand:"Tulisan tangan",times:"Times New Roman",arial:"Arial",calibri:"Calibri",georgia:"Georgia",verdana:"Verdana",tahoma:"Tahoma"};
+var PARTS=[["tt","Judul",function(){return $("tt");}],["hd","Hari / Tanggal, dst.",function(){return document.querySelector(".hd");}],["th","Judul kolom tabel",function(){return document.querySelector(".lg thead");}],["td","Isi tabel",function(){return $("body");}],["sig","Tanda tangan",function(){return $("sig");}]];
+var S={place:"",reports:{},tpl:{},pemb:"",pers:"",font:"hand",pf:{},drafts:{}};
+try{var raw=JSON.parse(localStorage.getItem(KEY)||"null");if(raw){S.place=raw.place||"";S.reports=raw.reports||{};S.tpl=raw.tpl||{};S.pemb=raw.pemb||"";S.pers=raw.pers||"";S.font=FONTS[raw.font]?raw.font:"hand";S.pf=raw.pf&&typeof raw.pf==="object"?raw.pf:{};S.drafts=raw.drafts&&typeof raw.drafts==="object"?raw.drafts:{};}}catch(e){}
+var editId=null,curKey="",dt=null;
+var SH=["Pagi","Sore","Malam"];
+var FIDS=["act","time","def","goal","tind","prosedur","evalu","sop","note"];
+var STORE_OK=(function(){try{var k="__t";localStorage.setItem(k,"1");var ok=localStorage.getItem(k)==="1";localStorage.removeItem(k);return ok;}catch(e){return false;}})();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){say("Penyimpanan browser tidak tersedia, data tidak tersimpan. Buat kode di bagian Cadangan data.");}}
+function say(t){$("msg").textContent=t;}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function p2(n){return(n<10?"0":"")+n;}
+function today(){var d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());}
+function guessShift(){var h=new Date().getHours();return h>=7&&h<14?"Pagi":(h>=14&&h<21?"Sore":"Malam");}
+function longDate(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(!m)return"";var d=new Date(+m[1],+m[2]-1,+m[3]);return DAYS[d.getDay()]+", "+d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear();}
+function key(){return $("date").value+"|"+$("shift").value;}
+function rows(){var r=S.reports[key()];return r&&r.rows?r.rows:[];}
+function setRows(a){a.sort(function(x,y){return x.time<y.time?-1:x.time>y.time?1:0;});S.reports[key()]={rows:a};save();}
+function templates(){var m={};BUILTIN.forEach(function(t){m[t.act.toLowerCase()]=t;});for(var k in S.tpl)m[k]=S.tpl[k];return m;}
+
+var SEC=[["Pengertian","def"],["Tujuan","goal"],["Tindakan","tind"],["Prosedur","pro"],["Evaluasi","evl"],["SOP","sop"]];
+function keg(r){
+ var h="";
+ SEC.forEach(function(c){
+  var v=r[c[1]];if(!v||!v.trim())return;
+  var ls=v.split("\n").map(function(l){return l.trim();}).filter(Boolean);
+  var nm=function(l){return/^\d+[.)]\s/.test(l);};
+  if(ls.length===1&&!nm(ls[0])){h+="<li>"+c[0]+": "+esc(ls[0])+"</li>";return;}
+  h+="<li>"+c[0]+" :<ul class='sop'>"+ls.map(function(l){return(nm(l)?"<li class='h'>":"<li>")+esc(l)+"</li>";}).join("")+"</ul></li>";
+ });
+ return h?"<ul class='k'>"+h+"</ul>":"";
+}
+function render(){
+ renderHist();
+ $("pDate").textContent=": "+longDate($("date").value);
+ $("pShift").textContent=": "+$("shift").value;
+ $("pPlace").textContent=": "+$("place").value;
+ var fo=FONTS[S.font]||FONTS.hand,pe=$("paper").style;pe.fontFamily=fo[0];pe.fontSize=fo[1]+"px";pe.lineHeight="1.35";
+ PARTS.forEach(function(pt){var st=pt[2]().style,v=S.pf[pt[0]];if(v&&FONTS[v]){st.fontFamily=FONTS[v][0];st.fontSize=(FONTS[v][1]/fo[1])+"em";}else{st.fontFamily="";st.fontSize="";}});
+ $("pPemb").textContent=S.pemb||"…………………………";$("pPers").textContent=S.pers||"…………………………";
+ var a=rows(),b=$("body");
+ if(!a.length){b.innerHTML="<tr class='empty-r'><td colspan='5'>Belum ada tindakan. Tambahkan dari panel kiri.</td></tr>";return;}
+ b.innerHTML=a.map(function(r,i){
+  var ra="<div class='ra'><button type='button' class='btn g s' data-e='"+r.id+"'>Ubah</button><button type='button' class='btn d s' data-d='"+r.id+"'>Hapus</button></div>";
+  var t=esc(r.time.replace(":","."));
+  return"<tr><td class='c1'>"+(i+1)+".</td><td>"+t+"</td><td>"+esc(r.act)+ra+"</td><td>"+keg(r)+"</td><td>"+esc(r.note||"")+"</td></tr>";
+ }).join("");
+}
+function renderTpl(){
+ var m=templates();
+ $("tpls").innerHTML=Object.keys(m).map(function(k){return"<option value=\""+esc(m[k].act)+"\">";}).join("");
+}
+function hasDraft(v){return["act","def","goal","tind","prosedur","evalu","sop","note"].some(function(i){return v[i]&&String(v[i]).trim();});}
+function saveDraft(){
+ clearTimeout(dt);
+ if(!curKey||curKey.charAt(0)==="|")return;
+ var v={};FIDS.forEach(function(i){v[i]=$(i).value;});
+ if(hasDraft(v))S.drafts[curKey]={t:Date.now(),edit:editId,v:v};else delete S.drafts[curKey];
+ save();renderHist();
+}
+function queueDraft(){clearTimeout(dt);dt=setTimeout(saveDraft,300);}
+function loadForm(){
+ var d=S.drafts[curKey];
+ editId=null;$("f").reset();$("ftitle").textContent="Tambah tindakan";$("save").textContent="Simpan tindakan";$("cancel").hidden=true;$("resume").hidden=true;
+ var n=new Date();$("time").value=p2(n.getHours())+":"+p2(n.getMinutes());
+ if(d&&d.v){
+  FIDS.forEach(function(i){if(d.v[i]!=null)$(i).value=d.v[i];});
+  if(d.edit&&rows().some(function(r){return r.id===d.edit;})){editId=d.edit;$("ftitle").textContent="Ubah tindakan";$("save").textContent="Simpan perubahan";$("cancel").hidden=false;}
+  $("resume").textContent="Isian yang belum sempat disimpan sudah dipulihkan. Lanjutkan, lalu tekan "+$("save").textContent+".";$("resume").hidden=false;
+ }
+}
+function resetForm(){delete S.drafts[curKey];loadForm();save();renderHist();}
+function histKeys(){
+ var ks={};
+ Object.keys(S.reports).forEach(function(k){var r=S.reports[k];if(r&&r.rows&&r.rows.length)ks[k]=1;});
+ Object.keys(S.drafts).forEach(function(k){ks[k]=1;});
+ return Object.keys(ks).filter(function(k){return/^\d{4}-\d{2}-\d{2}\|/.test(k);}).sort(function(a,b){
+  var x=a.split("|"),y=b.split("|");
+  if(x[0]!==y[0])return x[0]<y[0]?1:-1;
+  return SH.indexOf(y[1])-SH.indexOf(x[1]);
+ });
+}
+function renderHist(){
+ var h=$("hist"),ks=histKeys();
+ if(!ks.length){h.innerHTML="<div class='hint'>Belum ada riwayat. Laporan yang kamu isi akan muncul di sini.</div>";return;}
+ h.innerHTML=ks.map(function(k){
+  var p=k.split("|"),r=S.reports[k],n=r&&r.rows?r.rows.length:0,dr=S.drafts[k],on=k===curKey;
+  var sub=n?n+" tindakan: "+r.rows.map(function(x){return x.act;}).join(", "):"Belum ada tindakan tersimpan";
+  return"<button type='button' class='hi"+(on?" cur":"")+"' data-k='"+esc(k)+"'"+(on?" aria-current='true'":"")+"><b>"+esc(longDate(p[0]))+" \u00B7 "+esc(p[1])+"</b><span>"+esc(sub)+"</span>"+(dr?"<em class='bd dr'>Belum selesai</em>":"")+(on?"<em class='bd cu'>Sedang dibuka</em>":"")+"</button>";
+ }).join("");
+}
+function openKey(k){
+ var p=k.split("|");saveDraft();
+ $("date").value=p[0];$("shift").value=p[1];curKey=k;
+ loadForm();render();
+ say("Membuka laporan "+longDate(p[0])+" shif "+p[1]+".");
+ if(window.innerWidth<=900){var el=S.drafts[k]?$("f"):$("paper");try{el.scrollIntoView({behavior:"smooth",block:"start"});}catch(e){}}
+}
+
+$("act").addEventListener("change",function(){
+ var t=templates()[this.value.trim().toLowerCase()];
+ var M={def:"def",goal:"goal",tind:"tind",prosedur:"pro",evalu:"evl",sop:"sop"};
+ if(t&&Object.keys(M).every(function(k){return!$(k).value;}))Object.keys(M).forEach(function(k){$(k).value=t[M[k]]||"";});
+});
+$("f").addEventListener("submit",function(ev){
+ ev.preventDefault();
+ var o={id:editId||("r"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)),time:$("time").value,act:$("act").value.trim(),def:$("def").value.trim(),goal:$("goal").value.trim(),tind:$("tind").value.trim(),pro:$("prosedur").value.trim(),evl:$("evalu").value.trim(),sop:$("sop").value.trim(),note:$("note").value.trim()};
+ if(!o.time||!o.act){say("Isi waktu dan nama tindakan.");return;}
+ if(!$("date").value){say("Isi tanggal laporan lebih dulu.");return;}
+ var a=rows().filter(function(r){return r.id!==o.id;});a.push(o);setRows(a);
+ if(o.def||o.goal||o.tind||o.pro||o.evl||o.sop)S.tpl[o.act.toLowerCase()]={act:o.act,def:o.def,goal:o.goal,tind:o.tind,pro:o.pro,evl:o.evl,sop:o.sop};
+ delete S.drafts[curKey];save();renderTpl();render();say("Tindakan tersimpan: "+o.act);loadForm();
+});
+$("cancel").addEventListener("click",resetForm);
+$("clr").addEventListener("click",function(){resetForm();say("Isian dikosongkan.");});
+$("f").addEventListener("input",queueDraft);
+$("f").addEventListener("change",queueDraft);
+$("hist").addEventListener("click",function(ev){var b=ev.target.closest?ev.target.closest("[data-k]"):null;if(b)openKey(b.getAttribute("data-k"));});
+$("hNew").addEventListener("click",function(){openKey(today()+"|"+guessShift());});
+window.addEventListener("pagehide",saveDraft);
+document.addEventListener("visibilitychange",function(){if(document.hidden)saveDraft();});
+$("body").addEventListener("click",function(ev){
+ var e=ev.target.getAttribute("data-e"),d=ev.target.getAttribute("data-d");
+ if(e){
+  var r=rows().filter(function(x){return x.id===e;})[0];if(!r)return;
+  editId=r.id;$("act").value=r.act;$("time").value=r.time;$("def").value=r.def||"";$("goal").value=r.goal||"";$("tind").value=r.tind||"";$("prosedur").value=r.pro||"";$("evalu").value=r.evl||"";$("sop").value=r.sop||"";$("note").value=r.note||"";
+  $("ftitle").textContent="Ubah tindakan";$("save").textContent="Simpan perubahan";$("cancel").hidden=false;$("act").focus();
+ }
+ if(d&&confirm("Hapus tindakan ini?")){setRows(rows().filter(function(x){return x.id!==d;}));render();say("Tindakan dihapus.");}
+});
+["date","shift"].forEach(function(i){$(i).addEventListener("change",function(){saveDraft();curKey=key();loadForm();render();});});
+$("place").addEventListener("input",function(){S.place=this.value.trim();save();render();});
+$("font").addEventListener("change",function(){S.font=this.value;save();render();});
+$("pemb").addEventListener("input",function(){S.pemb=this.value.trim();save();render();});
+$("pers").addEventListener("input",function(){S.pers=this.value.trim();save();render();});
+$("print").addEventListener("click",function(){
+ if(!rows().length){say("Belum ada tindakan untuk dicetak.");return;}
+ try{window.print();say("Jika jendela cetak tidak muncul, buka halaman ini di Chrome atau Safari.");}catch(e){say("Cetak tidak didukung di browser ini. Buka halaman ini di Chrome atau Safari.");}
+});
+$("wipe").addEventListener("click",function(){
+ if(!rows().length){say("Laporan ini sudah kosong.");return;}
+ if(confirm("Hapus semua tindakan pada laporan "+longDate($("date").value)+" shif "+$("shift").value+"?")){delete S.reports[key()];delete S.drafts[key()];save();loadForm();render();say("Laporan dihapus.");}
+});
+
+var startKey=today()+"|"+guessShift(),best=0;
+Object.keys(S.drafts).forEach(function(k){var d=S.drafts[k];if(d&&d.t>best&&/^\d{4}-\d{2}-\d{2}\|(Pagi|Sore|Malam)$/.test(k)){best=d.t;startKey=k;}});
+curKey=startKey;
+$("date").value=startKey.split("|")[0];$("shift").value=startKey.split("|")[1];$("place").value=S.place;$("pemb").value=S.pemb;$("pers").value=S.pers;$("font").value=S.font;
+PARTS.forEach(function(pt){
+ var w=document.createElement("div");
+ w.innerHTML='<label for="pf_'+pt[0]+'">'+pt[1]+'</label><select id="pf_'+pt[0]+'"><option value="">Ikuti font laporan</option>'+Object.keys(FLAB).map(function(k){return'<option value="'+k+'">'+FLAB[k]+'</option>';}).join("")+'</select>';
+ $("pf").appendChild(w);
+ var sel=w.querySelector("select");sel.value=S.pf[pt[0]]||"";
+ sel.addEventListener("change",function(){S.pf[pt[0]]=this.value;save();render();});
+});
+loadForm();renderTpl();render();
+
+function applyUI(){
+ $("place").value=S.place;$("pemb").value=S.pemb;$("pers").value=S.pers;$("font").value=S.font;
+ PARTS.forEach(function(pt){$("pf_"+pt[0]).value=S.pf[pt[0]]||"";});
+}
+function mkCode(){return"LPKL1:"+btoa(unescape(encodeURIComponent(JSON.stringify(S))));}
+$("mk").addEventListener("click",function(){var t=$("code");t.value=mkCode();t.focus();t.select();say("Kode dibuat. Tekan Salin, lalu simpan di tempat aman.");});
+$("cp").addEventListener("click",function(){
+ var t=$("code");if(!t.value)t.value=mkCode();
+ t.focus();t.select();t.setSelectionRange(0,t.value.length);
+ var ok=false;try{ok=document.execCommand("copy");}catch(e){}
+ say(ok?"Kode tersalin. Simpan di chat sendiri atau catatan.":"Kode sudah terpilih. Tekan lama lalu pilih Salin.");
+});
+$("rs").addEventListener("click",function(){
+ var v=$("code").value.trim();
+ try{
+  if(v.indexOf("LPKL1:")!==0)throw 0;
+  var o=JSON.parse(decodeURIComponent(escape(atob(v.slice(6)))));
+  if(!o||typeof o.reports!=="object")throw 0;
+  S.reports=Object.assign({},S.reports,o.reports);S.tpl=Object.assign({},S.tpl,o.tpl||{});
+  if(o.drafts&&typeof o.drafts==="object")Object.keys(o.drafts).forEach(function(k){if(!S.drafts[k])S.drafts[k]=o.drafts[k];});
+  if(o.place)S.place=o.place;if(o.pemb)S.pemb=o.pemb;if(o.pers)S.pers=o.pers;
+  if(FONTS[o.font])S.font=o.font;if(o.pf&&typeof o.pf==="object")S.pf=o.pf;
+  save();applyUI();renderTpl();render();say("Data berhasil dipulihkan.");
+ }catch(e){say("Kode tidak valid. Pastikan seluruh kode tertempel utuh.");}
+});
+var inApp=/FBAN|FBAV|Instagram|Line\/|MicroMessenger|TikTok|Snapchat|;\s*wv\)/i.test(navigator.userAgent);
+if(!STORE_OK||inApp){
+ $("warn").hidden=false;
+ $("warn").textContent=(!STORE_OK?"Penyimpanan otomatis tidak aktif di browser ini, jadi data hilang saat halaman ditutup. ":"Halaman ini dibuka lewat aplikasi (WhatsApp, Instagram, dll.), data bisa hilang saat keluar. ")+"Buka link di Chrome atau Safari dan jangan pakai mode pribadi. Sebagai pengaman, buat kode di bagian Cadangan data.";
+}
+})();
+</script>
+</body>
+</html>
