@@ -43,7 +43,13 @@ table.lg{width:100%;border-collapse:collapse;table-layout:fixed}
 .lg th,.lg td{border:1.5px solid #3a4a6b;padding:4px 8px;vertical-align:top;text-align:left}
 .lg th{text-align:center;font-weight:600}
 .lg td{background-image:repeating-linear-gradient(transparent 0,transparent calc(1.35em - 1px),#c4d0e6 calc(1.35em - 1px),#c4d0e6 1.35em)}
-.lg .c1{width:38px;text-align:center}.lg .c2{width:70px}.lg .c3{width:19%}.lg .c4{width:13%}
+.lg .c1{width:44px;text-align:center}.lg .c2{width:76px}.lg .c3{width:27%}
+[hidden]{display:none!important}
+.pend{opacity:.55;font-style:italic}
+#trbox{max-height:300px;overflow:auto;margin-top:8px}
+.trr{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin-bottom:6px}
+.trr .src{font-size:13px;color:var(--muted)}
+@media(max-width:600px){.trr{grid-template-columns:1fr}}
 ul.k,ul.sop{list-style:none;margin:0;padding:0}
 ul.k>li:before{content:"\203A  "}
 ul.sop{padding-left:18px}
@@ -94,13 +100,13 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
    <div><label for="date">Hari / Tanggal</label><input type="date" id="date"></div>
    <div><label for="shift">Shif jaga</label><select id="shift"><option>Pagi</option><option>Sore</option><option>Malam</option></select></div>
   </div>
-  <div><label for="place">Tempat / Bangsal</label><input type="text" id="place" maxlength="100" placeholder="mis. RSUD Merah Putih, Bangsal Ngawen"></div>
+  <div><label for="place">Tempat / Bangsal</label><input type="text" id="place" maxlength="100" placeholder="mis. RSUD Merah Putih, Bangsal Ngawen"><div class="hint">Nama tempat tidak diterjemahkan otomatis. Tulis persis seperti yang mau tampil di laporan.</div></div>
 
   <div class="r2">
    <div><label for="pemb">Pembimbing Pendidikan</label><input type="text" id="pemb" maxlength="80" placeholder="nama (opsional)"></div>
    <div><label for="pers">Perseptor RS</label><input type="text" id="pers" maxlength="80" placeholder="nama (opsional)"></div>
   </div>
-  <div class="hint" style="margin-top:-6px">Nama tampil di kolom tanda tangan format resmi. Jika kosong, diisi titik-titik.</div>
+  <div class="hint" style="margin-top:-6px">Nama tampil di kolom tanda tangan (aktifkan lewat opsi “Tampilkan judul &amp; tanda tangan”). Jika kosong, diisi titik-titik.</div>
   <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:2px 0">
   <h2 id="ftitle">Tambah tindakan</h2>
   <div class="note" id="resume" role="status" hidden></div>
@@ -110,14 +116,14 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
     <div><label for="time">Waktu</label><input type="time" id="time" required></div>
    </div>
    <datalist id="tpls"></datalist>
-   <div class="hint" style="margin-top:-6px">Memilih tindakan yang pernah disimpan akan mengisi kolom di bawah otomatis.</div>
+   <div class="hint" style="margin-top:-6px">Memilih tindakan yang pernah disimpan akan mengisi kolom di bawah otomatis. Tulis dalam bahasa Indonesia; versi English diterjemahkan otomatis.</div>
    <div><label for="def">Pengertian</label><textarea id="def" style="min-height:56px"></textarea></div>
    <div><label for="goal">Tujuan</label><textarea id="goal" style="min-height:56px"></textarea></div>
    <div><label for="tind">Tindakan</label><textarea id="tind" style="min-height:56px"></textarea></div>
    <div><label for="prosedur">Prosedur</label><textarea id="prosedur" style="min-height:70px"></textarea></div>
    <div><label for="evalu">Evaluasi</label><textarea id="evalu" style="min-height:56px"></textarea></div>
    <div><label for="sop">SOP</label><textarea id="sop" style="min-height:100px" placeholder="1) Mengukur tensi&#10;Menyiapkan tensimeter digital&#10;Memasang cuff tensimeter"></textarea>
-    <div class="hint">Semua kolom di atas masuk ke kolom Kegiatan yang Dilakukan. Kolom kosong tidak ditampilkan. Satu langkah per baris; baris berawalan angka seperti “1)” jadi sub-judul.</div></div>
+    <div class="hint">Semua kolom di atas masuk ke kolom Keterangan. Kolom kosong tidak ditampilkan. Satu langkah per baris; baris berawalan angka seperti “1)” jadi sub-judul.</div></div>
    <div><label for="note">Keterangan singkat</label><input type="text" id="note" maxlength="60" list="kets" placeholder="mis. mandiri, menonton"><datalist id="kets"><option value="Mandiri"><option value="Menonton"><option value="Membantu"><option value="Dibimbing perseptor"></datalist></div>
    <div class="hint">Jangan menulis nama atau nomor RM pasien.</div>
    <div class="btns"><button class="btn" type="submit" id="save">Simpan tindakan</button><button class="btn g" type="button" id="cancel" hidden>Batal ubah</button><button class="btn g" type="button" id="clr">Kosongkan isian</button></div>
@@ -126,6 +132,18 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 
  <main>
   <div class="ui" style="margin-bottom:12px">
+   <div class="tools">
+    <div style="display:flex;gap:8px;align-items:center"><label for="lang" style="margin:0">Bahasa laporan</label>
+     <select id="lang" style="width:auto"><option value="en">English</option><option value="id">Indonesia</option></select></div>
+    <label class="chk" for="sigon" style="margin:0"><input type="checkbox" id="sigon">Tampilkan judul &amp; tanda tangan</label>
+   </div>
+   <div class="hint" id="trs" role="status"></div>
+   <details id="trd"><summary style="cursor:pointer;font-weight:600;font-size:13px">Koreksi terjemahan</summary>
+    <div class="hint" style="margin-top:8px">Terjemahan otomatis bisa kurang pas untuk istilah medis. Periksa, lalu ubah di kolom kanan. Perubahan tersimpan dan dipakai lagi di laporan lain. Kosongkan kolom untuk menerjemahkan ulang.</div>
+    <div id="trbox"></div>
+    <div class="btns" style="margin-top:6px"><button class="btn g s" type="button" id="trretry">Coba terjemahkan lagi</button></div>
+   </details>
+   <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:2px 0">
    <div class="tools">
     <div style="display:flex;gap:8px;align-items:center"><label for="font" style="margin:0">Font laporan</label>
      <select id="font" style="width:auto"><option value="hand">Tulisan tangan</option><option value="times">Times New Roman (seperti Hari / Tanggal)</option><option value="arial">Arial</option><option value="calibri">Calibri</option><option value="georgia">Georgia</option><option value="verdana">Verdana</option><option value="tahoma">Tahoma</option></select></div>
@@ -148,16 +166,16 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
   <section class="paper hand" id="paper" aria-label="Pratinjau laporan">
    <div class="tt" id="tt">LAPORAN KEGIATAN HARIAN</div>
    <div class="hd">
-    <div>Hari / Tanggal</div><div id="pDate">:</div>
-    <div id="lShift">Waktu / Shif Jaga</div><div id="pShift">:</div>
-    <div>Tempat / Bangsal</div><div id="pPlace">:</div>
+    <div id="lDate">Hari / Tanggal</div><div id="pDate">:</div>
+    <div id="lShift">Shif Jaga</div><div id="pShift">:</div>
+    <div id="lPlace">Tempat / Bangsal</div><div id="pPlace">:</div>
    </div>
    <table class="lg">
-    <thead><tr><th class="c1">No</th><th class="c2">Waktu</th><th class="c3">Tindakan</th><th class="c5">Kegiatan yang Dilakukan</th><th class="c4" id="thKet">Keterangan</th></tr></thead>
+    <thead><tr><th class="c1" id="thNo">No</th><th class="c2" id="thTime">Waktu</th><th class="c3" id="thAct">Tindakan</th><th id="thKet">Keterangan</th></tr></thead>
     <tbody id="body"></tbody>
    </table>
    <div class="sig" id="sig">
-    <div class="sg"><div>Mengetahui<br>Pembimbing Pendidikan</div><div><br>Perseptor Rumah Sakit</div></div>
+    <div class="sg"><div id="sgA">Mengetahui<br>Pembimbing Pendidikan</div><div id="sgB"><br>Perseptor Rumah Sakit</div></div>
     <div class="sg sg2"><div id="pPemb"></div><div id="pPers"></div></div>
    </div>
   </section>
@@ -171,16 +189,50 @@ var $=function(i){return document.getElementById(i)};
 var KEY="laporan-logbook-pkl.v1";
 var DAYS=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 var MON=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+var DAYS_EN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var MON_EN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var SH_EN={Pagi:"Morning",Sore:"Afternoon",Malam:"Night"};
+var LB={
+ id:{date:"Hari / Tanggal",shift:"Shif Jaga",place:"Tempat / Bangsal",no:"No",time:"Waktu",act:"Tindakan",ket:"Keterangan",title:"LAPORAN KEGIATAN HARIAN",know:"Mengetahui",pemb:"Pembimbing Pendidikan",pers:"Perseptor Rumah Sakit",rem:"Keterangan",def:"Pengertian",goal:"Tujuan",tind:"Tindakan",pro:"Prosedur",evl:"Evaluasi",sop:"SOP"},
+ en:{date:"Day / Date",shift:"Duty Shift",place:"Place / Ward",no:"No",time:"Time",act:"Action",ket:"Description",title:"DAILY ACTIVITY REPORT",know:"Acknowledged by",pemb:"Academic Supervisor",pers:"Hospital Preceptor",rem:"Remarks",def:"Definition",goal:"Purpose",tind:"Action",pro:"Procedure",evl:"Evaluation",sop:"SOP"}
+};
+/* Kamus bawaan (kunci huruf kecil). Dipakai lebih dulu sebelum terjemahan otomatis. */
+var DICT={
+"operan jaga malam ke jaga pagi":"Handover from the night shift to the morning shift",
+"transfer informasi pasien kepada antar petugas":"Transfer of patient information between healthcare staff",
+"menyampaikan kondisi pasien, serta rencana tindakan":"To convey the patient's condition and the plan of action",
+"melakukan pengecekan tanda-tanda vital":"Checking vital signs",
+"mengukur fungsi dasar tubuh":"Measuring the basic functions of the body",
+"menilai kondisi umum dan mendeteksi gangguan medis":"To assess the general condition and detect medical disorders",
+"mengukur tensi dan nadi":"Measure blood pressure and pulse",
+"mengukur tensi":"Measure blood pressure",
+"menyiapkan tensimeter digital":"Prepare the digital sphygmomanometer",
+"menyiapkan diri (cuci tangan, mask, gloves)":"Prepare yourself (wash hands, wear a mask and gloves)",
+"komunikasi terapeutik":"Therapeutic communication",
+"mencari nadi brachialis":"Locate the brachial pulse",
+"memasang cuff tensimeter":"Apply the sphygmomanometer cuff",
+"menekan tombol start":"Press the start button",
+"menunggu hasil tensi dan nadi":"Wait for the blood pressure and pulse results",
+"menunggu hasil tensi":"Wait for the blood pressure results",
+"mencatat dan menginformasikan hasil":"Record and report the results",
+"membereskan alat":"Tidy up the equipment",
+"menilai respon pasien":"Assess the patient's response",
+"mandiri":"Independent",
+"menonton":"Observed",
+"membantu":"Assisted",
+"dibimbing perseptor":"Guided by preceptor"
+};
 var BUILTIN=[
  {act:"Operan jaga malam ke jaga pagi",def:"transfer informasi pasien kepada antar petugas",goal:"menyampaikan kondisi pasien, serta rencana tindakan",sop:""},
  {act:"Melakukan pengecekan tanda-tanda vital",def:"mengukur fungsi dasar tubuh",goal:"menilai kondisi umum dan mendeteksi gangguan medis",
-  sop:"1) Mengukur tensi\nMenyiapkan tensimeter digital\nMenyiapkan diri (cuci tangan, mask, gloves)\nKomunikasi terapeutik\nMencari nadi brachialis\nMemasang cuff tensimeter\nMenekan tombol start\nMenunggu hasil tensi\nMencatat dan menginformasikan hasil\nMembereskan alat\nMenilai respon pasien"}
+  sop:"1) Mengukur tensi dan nadi\nMenyiapkan tensimeter digital\nMenyiapkan diri (cuci tangan, mask, gloves)\nKomunikasi terapeutik\nMencari nadi brachialis\nMemasang cuff tensimeter\nMenekan tombol start\nMenunggu hasil tensi dan nadi\nMencatat dan menginformasikan hasil\nMembereskan alat\nMenilai respon pasien"}
 ];
 var FONTS={hand:["var(--hand)",19],times:['"Times New Roman",Times,serif',15],arial:["Arial,Helvetica,sans-serif",14],calibri:['Calibri,Carlito,"Segoe UI",sans-serif',15],georgia:["Georgia,serif",14.5],verdana:["Verdana,Geneva,sans-serif",13],tahoma:["Tahoma,Geneva,sans-serif",14]};
 var FLAB={hand:"Tulisan tangan",times:"Times New Roman",arial:"Arial",calibri:"Calibri",georgia:"Georgia",verdana:"Verdana",tahoma:"Tahoma"};
 var PARTS=[["tt","Judul",function(){return $("tt");}],["hd","Hari / Tanggal, dst.",function(){return document.querySelector(".hd");}],["th","Judul kolom tabel",function(){return document.querySelector(".lg thead");}],["td","Isi tabel",function(){return $("body");}],["sig","Tanda tangan",function(){return $("sig");}]];
-var S={place:"",reports:{},tpl:{},pemb:"",pers:"",font:"hand",pf:{},drafts:{}};
-try{var raw=JSON.parse(localStorage.getItem(KEY)||"null");if(raw){S.place=raw.place||"";S.reports=raw.reports||{};S.tpl=raw.tpl||{};S.pemb=raw.pemb||"";S.pers=raw.pers||"";S.font=FONTS[raw.font]?raw.font:"hand";S.pf=raw.pf&&typeof raw.pf==="object"?raw.pf:{};S.drafts=raw.drafts&&typeof raw.drafts==="object"?raw.drafts:{};}}catch(e){}
+var S={place:"",reports:{},tpl:{},pemb:"",pers:"",font:"hand",pf:{},drafts:{},lang:"en",sig:false,tr:{}};
+var pend={},fail={},miss={},q=[],busy=false,rt=null;
+try{var raw=JSON.parse(localStorage.getItem(KEY)||"null");if(raw){S.place=raw.place||"";S.reports=raw.reports||{};S.tpl=raw.tpl||{};S.pemb=raw.pemb||"";S.pers=raw.pers||"";S.font=FONTS[raw.font]?raw.font:"hand";S.pf=raw.pf&&typeof raw.pf==="object"?raw.pf:{};S.drafts=raw.drafts&&typeof raw.drafts==="object"?raw.drafts:{};S.lang=raw.lang==="id"?"id":"en";S.sig=!!raw.sig;S.tr=raw.tr&&typeof raw.tr==="object"?raw.tr:{};}}catch(e){}
 var editId=null,curKey="",dt=null;
 var SH=["Pagi","Sore","Malam"];
 var FIDS=["act","time","def","goal","tind","prosedur","evalu","sop","note"];
@@ -193,39 +245,103 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp
 function p2(n){return(n<10?"0":"")+n;}
 function today(){var d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());}
 function guessShift(){var h=new Date().getHours();return h>=7&&h<14?"Pagi":(h>=14&&h<21?"Sore":"Malam");}
-function longDate(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(!m)return"";var d=new Date(+m[1],+m[2]-1,+m[3]);return DAYS[d.getDay()]+", "+d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear();}
+function longDate(v,lg){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(!m)return"";var d=new Date(+m[1],+m[2]-1,+m[3]),en=lg==="en";return(en?DAYS_EN:DAYS)[d.getDay()]+", "+d.getDate()+" "+(en?MON_EN:MON)[d.getMonth()]+" "+d.getFullYear();}
 function key(){return $("date").value+"|"+$("shift").value;}
 function rows(){var r=S.reports[key()];return r&&r.rows?r.rows:[];}
 function setRows(a){a.sort(function(x,y){return x.time<y.time?-1:x.time>y.time?1:0;});S.reports[key()]={rows:a};save();}
 function templates(){var m={};BUILTIN.forEach(function(t){m[t.act.toLowerCase()]=t;});for(var k in S.tpl)m[k]=S.tpl[k];return m;}
 
 var SEC=[["Pengertian","def"],["Tujuan","goal"],["Tindakan","tind"],["Prosedur","pro"],["Evaluasi","evl"],["SOP","sop"]];
+
+/* ---- Terjemahan: kamus bawaan > cache/koreksi manual > MyMemory (otomatis) ---- */
+function nk(t){return String(t).trim().replace(/\s+/g," ").toLowerCase();}
+function cap(t){return t?t.charAt(0).toUpperCase()+t.slice(1):t;}
+function want(k,core){if(!pend[k]&&!fail[k]){pend[k]=1;q.push([k,core.trim()]);setTimeout(run,0);}}
+function run(){
+ if(busy||!q.length)return;
+ busy=true;var it=q.shift();
+ fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(it[1])+"&langpair=id|en")
+ .then(function(r){if(!r.ok)throw 0;return r.json();})
+ .then(function(j){
+  var t=j&&j.responseData&&j.responseData.translatedText;
+  if(!t||String(j.responseStatus)!=="200"||/MYMEMORY WARNING|PLEASE SELECT|INVALID/i.test(t))throw 0;
+  var ta=document.createElement("textarea");ta.innerHTML=t;t=ta.value.trim();
+  if(!t)throw 0;
+  S.tr[it[0]]=t;
+ })
+ .catch(function(){fail[it[0]]=1;})
+ .then(function(){delete pend[it[0]];busy=false;save();clearTimeout(rt);rt=setTimeout(render,120);if(q.length)setTimeout(run,250);});
+}
+function tx(core){
+ if(S.lang!=="en")return{s:core,p:false};
+ var k=nk(core);if(!k)return{s:core,p:false};
+ var v=S.tr[k]||DICT[k];
+ if(v)return{s:v,p:false};
+ miss[k]=1;want(k,core);
+ return{s:core,p:true};
+}
+function line(l){
+ var m=/^(\d+[.)]\s*)(.*)$/.exec(l),pre=m?m[1]:"",core=m?m[2]:l,t=tx(core);
+ return esc(pre)+(t.p?"<span class='pend'>"+esc(t.s)+"</span>":esc(S.lang==="en"?cap(t.s):t.s));
+}
 function keg(r){
- var h="";
+ var L=LB[S.lang]||LB.en,h="";
  SEC.forEach(function(c){
   var v=r[c[1]];if(!v||!v.trim())return;
   var ls=v.split("\n").map(function(l){return l.trim();}).filter(Boolean);
   var nm=function(l){return/^\d+[.)]\s/.test(l);};
-  if(ls.length===1&&!nm(ls[0])){h+="<li>"+c[0]+": "+esc(ls[0])+"</li>";return;}
-  h+="<li>"+c[0]+" :<ul class='sop'>"+ls.map(function(l){return(nm(l)?"<li class='h'>":"<li>")+esc(l)+"</li>";}).join("")+"</ul></li>";
+  if(ls.length===1&&!nm(ls[0])){h+="<li>"+L[c[1]]+": "+line(ls[0])+"</li>";return;}
+  h+="<li>"+L[c[1]]+" :<ul class='sop'>"+ls.map(function(l){return(nm(l)?"<li class='h'>":"<li>")+line(l)+"</li>";}).join("")+"</ul></li>";
  });
+ if(r.note&&r.note.trim())h+="<li>"+L.rem+": "+line(r.note.trim())+"</li>";
  return h?"<ul class='k'>"+h+"</ul>":"";
 }
+function trLines(){
+ var seen={},out=[];
+ function add(t){var m=/^\d+[.)]\s*(.*)$/.exec(t),c=(m?m[1]:t).trim(),k=nk(c);if(k&&!seen[k]){seen[k]=1;out.push([k,c]);}}
+ rows().forEach(function(r){add(r.act);SEC.forEach(function(c){(r[c[1]]||"").split("\n").forEach(function(l){l=l.trim();if(l)add(l);});});if(r.note&&r.note.trim())add(r.note);});
+ return out;
+}
+function renderTr(){
+ var en=S.lang==="en",box=$("trbox");
+ $("trd").hidden=!en;
+ var n=Object.keys(miss).length,pc=Object.keys(pend).length;
+ $("trs").textContent=(!en||!rows().length)?"":(n?(pc?"Menerjemahkan "+pc+" baris…":"Terjemahan otomatis belum berhasil untuk "+n+" baris (tampil miring). Cek koneksi internet, isi manual di Koreksi terjemahan, atau tekan Coba terjemahkan lagi."):"Semua teks laporan sudah berbahasa Inggris. Periksa dulu di Koreksi terjemahan.");
+ if(!en)return;
+ var act=document.activeElement;
+ if(box.contains(act)){
+  Array.prototype.forEach.call(box.querySelectorAll("input[data-k]"),function(i){if(i!==act)i.value=S.tr[i.getAttribute("data-k")]||DICT[i.getAttribute("data-k")]||"";});
+  return;
+ }
+ var ls=trLines();
+ box.innerHTML=ls.length?ls.map(function(x){
+  var v=S.tr[x[0]]||DICT[x[0]]||"";
+  return"<div class='trr'><div class='src'>"+esc(x[1])+"</div><input type='text' data-k='"+esc(x[0])+"' value=\""+esc(v)+"\" maxlength='250' placeholder='"+(fail[x[0]]?"isi manual":"menerjemahkan…")+"'></div>";
+ }).join(""):"<div class='hint'>Belum ada teks untuk diterjemahkan.</div>";
+}
+
 function render(){
- renderHist();
- $("pDate").textContent=": "+longDate($("date").value);
- $("pShift").textContent=": "+$("shift").value;
+ renderHist();miss={};
+ var L=LB[S.lang]||LB.en,en=S.lang==="en";
+ $("paper").lang=en?"en":"id";
+ $("lDate").textContent=L.date;$("lShift").textContent=L.shift;$("lPlace").textContent=L.place;
+ $("thNo").textContent=L.no;$("thTime").textContent=L.time;$("thAct").textContent=L.act;$("thKet").textContent=L.ket;
+ $("tt").textContent=L.title;$("sgA").innerHTML=esc(L.know)+"<br>"+esc(L.pemb);$("sgB").innerHTML="<br>"+esc(L.pers);
+ $("tt").hidden=!S.sig;$("sig").hidden=!S.sig;
+ $("pDate").textContent=": "+longDate($("date").value,S.lang);
+ $("pShift").textContent=": "+(en?(SH_EN[$("shift").value]||$("shift").value):$("shift").value);
  $("pPlace").textContent=": "+$("place").value;
  var fo=FONTS[S.font]||FONTS.hand,pe=$("paper").style;pe.fontFamily=fo[0];pe.fontSize=fo[1]+"px";pe.lineHeight="1.35";
  PARTS.forEach(function(pt){var st=pt[2]().style,v=S.pf[pt[0]];if(v&&FONTS[v]){st.fontFamily=FONTS[v][0];st.fontSize=(FONTS[v][1]/fo[1])+"em";}else{st.fontFamily="";st.fontSize="";}});
  $("pPemb").textContent=S.pemb||"…………………………";$("pPers").textContent=S.pers||"…………………………";
  var a=rows(),b=$("body");
- if(!a.length){b.innerHTML="<tr class='empty-r'><td colspan='5'>Belum ada tindakan. Tambahkan dari panel kiri.</td></tr>";return;}
- b.innerHTML=a.map(function(r,i){
+ if(!a.length){b.innerHTML="<tr class='empty-r'><td colspan='4'>Belum ada tindakan. Tambahkan dari panel kiri.</td></tr>";}
+ else b.innerHTML=a.map(function(r,i){
   var ra="<div class='ra'><button type='button' class='btn g s' data-e='"+r.id+"'>Ubah</button><button type='button' class='btn d s' data-d='"+r.id+"'>Hapus</button></div>";
   var t=esc(r.time.replace(":","."));
-  return"<tr><td class='c1'>"+(i+1)+".</td><td>"+t+"</td><td>"+esc(r.act)+ra+"</td><td>"+keg(r)+"</td><td>"+esc(r.note||"")+"</td></tr>";
+  return"<tr><td class='c1'>"+(i+1)+".</td><td>"+t+"</td><td>"+line(r.act)+ra+"</td><td>"+keg(r)+"</td></tr>";
  }).join("");
+ renderTr();
 }
 function renderTpl(){
  var m=templates();
@@ -314,8 +430,18 @@ $("place").addEventListener("input",function(){S.place=this.value.trim();save();
 $("font").addEventListener("change",function(){S.font=this.value;save();render();});
 $("pemb").addEventListener("input",function(){S.pemb=this.value.trim();save();render();});
 $("pers").addEventListener("input",function(){S.pers=this.value.trim();save();render();});
+$("lang").addEventListener("change",function(){S.lang=this.value==="id"?"id":"en";save();render();});
+$("sigon").addEventListener("change",function(){S.sig=this.checked;save();render();});
+$("trretry").addEventListener("click",function(){fail={};render();});
+$("trbox").addEventListener("change",function(ev){
+ var i=ev.target,k=i.getAttribute?i.getAttribute("data-k"):null;if(!k)return;
+ var v=i.value.trim();
+ if(v)S.tr[k]=v;else{delete S.tr[k];delete fail[k];}
+ save();render();
+});
 $("print").addEventListener("click",function(){
  if(!rows().length){say("Belum ada tindakan untuk dicetak.");return;}
+ if(S.lang==="en"&&Object.keys(miss).length&&!confirm("Masih ada "+Object.keys(miss).length+" baris yang belum diterjemahkan (tampil miring dalam bahasa Indonesia). Tetap cetak?"))return;
  try{window.print();say("Jika jendela cetak tidak muncul, buka halaman ini di Chrome atau Safari.");}catch(e){say("Cetak tidak didukung di browser ini. Buka halaman ini di Chrome atau Safari.");}
 });
 $("wipe").addEventListener("click",function(){
@@ -326,7 +452,7 @@ $("wipe").addEventListener("click",function(){
 var startKey=today()+"|"+guessShift(),best=0;
 Object.keys(S.drafts).forEach(function(k){var d=S.drafts[k];if(d&&d.t>best&&/^\d{4}-\d{2}-\d{2}\|(Pagi|Sore|Malam)$/.test(k)){best=d.t;startKey=k;}});
 curKey=startKey;
-$("date").value=startKey.split("|")[0];$("shift").value=startKey.split("|")[1];$("place").value=S.place;$("pemb").value=S.pemb;$("pers").value=S.pers;$("font").value=S.font;
+$("date").value=startKey.split("|")[0];$("shift").value=startKey.split("|")[1];$("place").value=S.place;$("pemb").value=S.pemb;$("pers").value=S.pers;$("font").value=S.font;$("lang").value=S.lang;$("sigon").checked=S.sig;
 PARTS.forEach(function(pt){
  var w=document.createElement("div");
  w.innerHTML='<label for="pf_'+pt[0]+'">'+pt[1]+'</label><select id="pf_'+pt[0]+'"><option value="">Ikuti font laporan</option>'+Object.keys(FLAB).map(function(k){return'<option value="'+k+'">'+FLAB[k]+'</option>';}).join("")+'</select>';
@@ -337,7 +463,7 @@ PARTS.forEach(function(pt){
 loadForm();renderTpl();render();
 
 function applyUI(){
- $("place").value=S.place;$("pemb").value=S.pemb;$("pers").value=S.pers;$("font").value=S.font;
+ $("place").value=S.place;$("pemb").value=S.pemb;$("pers").value=S.pers;$("font").value=S.font;$("lang").value=S.lang;$("sigon").checked=S.sig;
  PARTS.forEach(function(pt){$("pf_"+pt[0]).value=S.pf[pt[0]]||"";});
 }
 function mkCode(){return"LPKL1:"+btoa(unescape(encodeURIComponent(JSON.stringify(S))));}
@@ -357,7 +483,7 @@ $("rs").addEventListener("click",function(){
   S.reports=Object.assign({},S.reports,o.reports);S.tpl=Object.assign({},S.tpl,o.tpl||{});
   if(o.drafts&&typeof o.drafts==="object")Object.keys(o.drafts).forEach(function(k){if(!S.drafts[k])S.drafts[k]=o.drafts[k];});
   if(o.place)S.place=o.place;if(o.pemb)S.pemb=o.pemb;if(o.pers)S.pers=o.pers;
-  if(FONTS[o.font])S.font=o.font;if(o.pf&&typeof o.pf==="object")S.pf=o.pf;
+  if(FONTS[o.font])S.font=o.font;if(o.pf&&typeof o.pf==="object")S.pf=o.pf;if(o.tr&&typeof o.tr==="object")S.tr=Object.assign({},S.tr,o.tr);if(o.lang==="id"||o.lang==="en")S.lang=o.lang;if(typeof o.sig==="boolean")S.sig=o.sig;
   save();applyUI();renderTpl();render();say("Data berhasil dipulihkan.");
  }catch(e){say("Kode tidak valid. Pastikan seluruh kode tertempel utuh.");}
 });
